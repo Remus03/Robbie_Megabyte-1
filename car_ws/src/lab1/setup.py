@@ -27,8 +27,9 @@ setup(
     },
     entry_points={
         'console_scripts': [
-	'bridge = lab1.bridge:main',
-        'odom_bc = lab1.odom_bc:main'
+	    'bridge = lab1.bridge:main',
+        'odom_bc = lab1.odom_bc:main',
+        'ws_bridge_node = lab1.ws_bridge:main'
         ],
     },
 )

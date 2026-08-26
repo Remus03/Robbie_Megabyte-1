@@ -5,6 +5,7 @@ lab1/__init__.py
 lab1/bridge.py
 lab1/bridge_old.py
 lab1/odom_bc.py
+lab1/ws_bridge.py
 lab1.egg-info/PKG-INFO
 lab1.egg-info/SOURCES.txt
 lab1.egg-info/dependency_links.txt

@@ -31,12 +31,6 @@ class Bridge(Node):
             raise
 
         self.subscriber = self.create_subscription(Twist, "cmd_vel", self.cmd_vel_cb, 10)
-#        self.odom_subscriber = self.create_subscription(
-#            Odometry, "/scan_odom", self.scan_odom_cb, 10
-#        )
-
-#    def scan_odom_cb(self, msg: Odometry):
-#        self.speed = msg.twist.twist.linear.x
 
     def map_range(self, value, in_min, in_max, out_min, out_max):
         if in_max == in_min:
@@ -50,9 +44,10 @@ class Bridge(Node):
         
         # Calculate steering angle using bicycle model
         if msg.linear.x != 0:
-            steering = math.degrees(math.atan(L * msg.angular.z / msg.linear.x)-0.12)
+            angle = math.degrees(math.atan(L * msg.angular.z / msg.linear.x))
+            steering = self.map_range(angle, -22.0, 22.0, -30, 30)
         else:
-            steering = self.map_range(msg.angular.z-0.12, -1.0, 1.0, -self.steering_range, self.steering_range)
+            steering = self.map_range(msg.angular.z, -1.625, 1.625, -30, 30)
 
         if msg.linear.x < 0.36 and msg.linear.x > -0.36:
             motor = 0
@@ -61,26 +56,10 @@ class Bridge(Node):
         else:
             motor = self.map_range(msg.linear.x, -1.0, -0.36, -float(self.motor_range), -25.0)
 
-        steering_cmd = 90 - int(round(steering))
+        steering_cmd = 98 - int(round(steering))
         motor_cmd = int(round(motor))
 
         packet = f"{steering_cmd} {motor_cmd}\n".encode("utf-8")
-        try:
-            self.serial_port.write(packet)
-            self.serial_port.flush()
-        except serial.SerialException as exc:
-            self.get_logger().warn(f"Failed to write to serial: {exc}")
-
-    def cmd_vel_cb_test(self, lin, ang):
-        # Use angular.z for steering, linear.x for motor command.
-        steering = ang
-        motor = lin
-
-        steering_cmd = 90 - int(round(steering))
-        motor_cmd = int(round(motor))
-
-        packet = f"{steering_cmd} {motor_cmd}\n".encode("utf-8")
-        print(packet)
         try:
             self.serial_port.write(packet)
             self.serial_port.flush()

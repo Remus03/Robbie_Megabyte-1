@@ -1,0 +1,4 @@
+[console_scripts]
+bridge = lab1.bridge:main
+odom_bc = lab1.odom_bc:main
+
